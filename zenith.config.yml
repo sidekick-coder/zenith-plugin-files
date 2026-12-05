@@ -1,0 +1,14 @@
+id: 01M91EX89JCFQTEYWSTV3S6BKG
+name: files
+description: add file management capabilities to your zenith
+
+# Configure other plugins that your plugin depends on
+dependencies:
+  - repository: "@sidekick-coder/zenith-plugin-storage"
+
+# Configure the branches that will be shown in the plugin's settings page
+# branches:
+#     - branch: main
+#
+#     - branch: release
+#       main: true
