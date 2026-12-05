@@ -17,7 +17,7 @@ import type { EntrySchema } from '#shared/schemas/entrySchema.ts'
 
 const query = ref({ include: ['metas', 'url'], })
 
-const { items, load } = useFetchPagination<EntrySchema>('/api/files/entries', { query: { with: ['metas', 'url'], } , })
+const { items, load } = useFetchPagination<EntrySchema>('/api/files/entries', { query: { with: ['url'], } , })
 
 const loading = ref(false)
 const uploading = ref(false)
