@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { acl, useFetchPagination, defineColumns } from '@sidekick-coder/zenith-kit/client'
+import { acl, fetcher, toast, useFetchPagination, defineColumns } from '@sidekick-coder/zenith-kit/client'
+import { pickFile } from '@sidekick-coder/zenith-plugin-storage/client'
 
 import  {
     ZBtn,
@@ -19,6 +20,7 @@ const query = ref({ include: ['metas', 'url'], })
 const { items, load } = useFetchPagination<EntrySchema>('/api/files/entries', { query: { with: ['metas', 'url'], } , })
 
 const loading = ref(false)
+const uploading = ref(false)
 
 const columns = defineColumns<EntrySchema>([
     {
@@ -38,11 +40,6 @@ const columns = defineColumns<EntrySchema>([
         field: 'drive'
     },
     {
-        id: 'purpose',
-        label: $t('Purpose'),
-        field: 'purpose',
-    },
-    {
         id: 'mimetype',
         label: $t('mimetype'),
         field: 'mimetype'
@@ -50,13 +47,42 @@ const columns = defineColumns<EntrySchema>([
     { id: 'actions' }
 ])
 
-async function upload(){
-    throw new Error('Function not implemented.')
-    
+async function upload() {
+    const file = await pickFile()
+
+    if (!file) {
+        return
+    }
+
+    uploading.value = true
+
+    const [error] = await fetcher.try('/api/files/entries', {
+        method: 'POST',
+        query: { client_name: file.name, },
+        body: file,
+    })
+
+    uploading.value = false
+
+    if (error) {
+        return
+    }
+
+    toast.success($t('Uploaded successfully'))
+
+    load()
 }
 
 async function destroy(id: number) {
-    throw new Error('Function not implemented.')
+    const [error] = await fetcher.try(`/api/files/entries/${id}`, { method: 'DELETE', })
+
+    if (error) {
+        return
+    }
+
+    toast.success($t('Deleted successfully'))
+
+    load()
 }
 </script>
 <template>
@@ -81,7 +107,8 @@ async function destroy(id: number) {
                 />
             </z-btn>
             <z-btn
-                :disabled="loading"
+                :disabled="loading || uploading"
+                :loading="uploading"
                 @click="upload"
             >
                 {{ $t('Add new') }}
@@ -126,7 +153,7 @@ async function destroy(id: number) {
                 <z-btn
                     variant="ghost"
                     size="sm"
-                    :to="`/admin/files/entries/${row.id}`"
+                    :to="`/files/entries/${row.id}`"
                 >
                     <z-icon name="Edit" />
                 </z-btn>
