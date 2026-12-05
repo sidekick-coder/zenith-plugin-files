@@ -21,6 +21,14 @@ export default definePlugin(async () => {
         })
 
         menu.add({
+            label: $t('uploads'),
+            icon: 'lucide:upload',
+            group: $t('files'),
+            layout: 'admin',
+            to: '/files/uploads',
+        })
+
+        menu.add({
             label: $t('config'),
             icon: 'settings',
             group: 'files',

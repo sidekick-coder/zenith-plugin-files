@@ -6,6 +6,7 @@ import { Skeleton } from '@sidekick-coder/zenith-kit/components'
 import { PageTitle, PageSubtitle, ZBtn, FormTextField, FormSwitch } from '@sidekick-coder/zenith-kit/components'
 import { entrySchema } from '#shared/schemas/entrySchema.ts'
 import type { EntrySchema } from '#shared/schemas/entrySchema.ts'
+import EntryMetas from '#client/components/EntryMetas.vue'
 
 const route = useRoute()
 const entryId = computed(() => route.params.id as string)
@@ -159,21 +160,7 @@ onMounted(load)
         </div>
 
         <div class="w-full xl:w-8/12 2xl:w-9/12 flex flex-col space-y-6">
-            <Card>
-                <CardHeader>
-                    <CardTitle>
-                        {{ $t('Metas') }}
-                    </CardTitle>
-                    <CardDescription>
-                        {{ $t('Entry metadata') }}
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <p class="text-sm text-muted-foreground">
-                        {{ $t('Not implemented yet.') }}
-                    </p>
-                </CardContent>
-            </Card>
+            <EntryMetas :entry-id="entryId" />
         </div>
     </div>
 </template>
