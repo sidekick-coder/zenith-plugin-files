@@ -20,7 +20,13 @@ export default class EntryRepository extends DatabaseRepository2<
         super(db, 'files__entries', 'id')
     }
 
-    public query(payload?: FileRepositoryQueryOptions) {
+    public serialize(entry: any) {
+        entry.public = !!entry.public
+
+        return entry
+    }
+
+    public query(payload: FileRepositoryQueryOptions = {}) {
         let qb = super.query(payload as any)
 
         const options = validator.validate(payload, v => v.object({
@@ -59,6 +65,10 @@ export default class EntryRepository extends DatabaseRepository2<
         // }
 
         return qb
+    }
+
+    public async softDeleteById(id: number) {
+        await this.updateById(id, { deleted_at: new Date() } as any)
     }
 }
 

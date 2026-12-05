@@ -17,7 +17,10 @@ export function entrySchema() {
         updated_at: v.string(),
         deleted_at: v.optional(v.string()),
 
+        // computed fields
         url: v.optional(v.string()),
         metas: v.optional(v.record(v.string(), v.any())),
     }))
 }
+
+entrySchema.update = validator.create(v => v.pick(entrySchema(), ['drive', 'mimetype', 'purpose', 'client_name', 'filename', 'public']))
