@@ -19,11 +19,31 @@ export default defineMigration({
                 .execute()
 
             await db.schema.alterTable(table)
-                .renameColumn('mime_types', 'mimetype')
+                .dropColumn('mime_types')
+                .execute()
+
+            await db.schema.alterTable(table)
+                .renameColumn('max_size', 'size')
+                .execute()
+
+            await db.schema.alterTable(table)
+                .addColumn('name', 'varchar(32)')
+                .execute()
+
+            await db.schema.alterTable(table)
+                .addColumn('extension', 'varchar(32)')
+                .execute()
+
+            await db.schema.alterTable(table)
+                .addColumn('prefix', 'varchar(255)')
                 .execute()
 
             await db.schema.alterTable(table)
                 .addColumn('public', 'boolean', col => col.notNull().defaultTo(false))
+                .execute()
+
+            await db.schema.alterTable(table)
+                .addColumn('drive', 'varchar(255)', col => col.notNull().defaultTo('unknown'))
                 .execute()
 
             await db.schema.alterTable(table)
@@ -59,11 +79,31 @@ export default defineMigration({
                 .execute()
 
             await db.schema.alterTable(legacyTable)
-                .renameColumn('mimetype', 'mime_types')
+                .addColumn('mime_types', 'text', col => col.notNull().defaultTo('*/*'))
+                .execute()
+
+            await db.schema.alterTable(legacyTable)
+                .renameColumn('size', 'max_size')
+                .execute()
+
+            await db.schema.alterTable(legacyTable)
+                .dropColumn('name')
+                .execute()
+
+            await db.schema.alterTable(legacyTable)
+                .dropColumn('prefix')
+                .execute()
+
+            await db.schema.alterTable(legacyTable)
+                .dropColumn('extension')
                 .execute()
 
             await db.schema.alterTable(legacyTable)
                 .dropColumn('public')
+                .execute()
+
+            await db.schema.alterTable(legacyTable)
+                .dropColumn('drive')
                 .execute()
 
             await db.schema.alterTable(legacyTable)

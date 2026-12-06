@@ -41,7 +41,7 @@ const columns = defineColumns<EntrySchema>([
     },
     {
         id: 'mimetype',
-        label: $t('mimetype'),
+        label: $t('Type'),
         field: 'mimetype'
     },
     { id: 'actions' }

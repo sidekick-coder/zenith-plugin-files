@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { acl, fetcher, toast, useFetchPagination, defineColumns } from '@sidekick-coder/zenith-kit/client'
 import { PageTitle, PageSubtitle, ZAlert, ZBtn, ZDataTable, ZIcon } from '@sidekick-coder/zenith-kit/components'
+import UploadFormDialog from '#client/components/UploadFormDialog.vue'
 import type { UploadSchema } from '#shared/schemas/uploadSchema.ts'
 
 const query = ref({})
@@ -62,12 +63,15 @@ async function destroy(id: number) {
             </PageSubtitle>
         </div>
 
-        <z-btn
-            variant="outline"
-            :handler="load"
-        >
-            <z-icon name="RotateCcw" />
-        </z-btn>
+        <div class="flex items-center gap-2">
+            <UploadFormDialog @submit="load" />
+            <z-btn
+                variant="outline"
+                :handler="load"
+            >
+                <z-icon name="RotateCcw" />
+            </z-btn>
+        </div>
     </div>
 
     <z-data-table

@@ -22,7 +22,7 @@ export default class UploadRepository extends DatabaseRepository2<
         const options = validator.validate(payload, v => v.object({
             id: v.optional(v.extras.array(v.number()), []),
             purpose: v.optional(v.extras.array(v.string()), []),
-            expired: v.optional(v.boolean()),
+            expired: v.optional(v.pipe(v.boolean()))
         }))
 
         if (options.id.length) {
@@ -34,11 +34,11 @@ export default class UploadRepository extends DatabaseRepository2<
         }
 
         if (options.expired === true) {
-            qb = qb.where('expires_at', '<', new Date())
+            qb = qb.where('expires_at', '<', this.normalizer.value(new Date()))
         }
 
         if (options.expired === false) {
-            qb = qb.where('expires_at', '>=', new Date())
+            qb = qb.where('expires_at', '>=', this.normalizer.value(new Date()))
         }
 
         return qb
