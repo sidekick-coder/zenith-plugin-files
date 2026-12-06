@@ -59,9 +59,13 @@ export default defineMigration({
 
         await db.schema.createTable(table)
             .addIdColumn()
+            .addColumn('name', 'varchar(32)', col => col.notNull())
+            .addColumn('prefix', 'varchar(255)')
+            .addColumn('extension', 'varchar(32)', col => col.notNull())
+            .addColumn('size', 'bigint', col => col.notNull())
+            .addColumn('public', 'boolean', col => col.notNull().defaultTo(false))
+            .addColumn('drive', 'varchar(255)', col => col.notNull())
             .addColumn('purpose', 'varchar(255)', col => col.notNull())
-            .addColumn('mimetype', 'text', col => col.notNull())
-            .addColumn('max_size', 'integer', col => col.notNull())
             .addColumn('expires_at', 'timestamp', col => col.notNull())
             .execute()
     },

@@ -26,11 +26,11 @@ export default defineAuthHandler(async ({ acl, body }) => {
     const expires = payload.expires || '15m'
     const size = payload.size || '2mb'
 
-    let filename = `${randomUUID()}${payload.extension}`
-
-    if (payload.prefix) {
-        filename = path.join(payload.prefix, filename)
-    }
+    const filename = path.format({
+        dir: payload.prefix || '',
+        name: name,
+        ext: `.${payload.extension}`
+    })
 
     const presign = await drive.presign({
         path: filename,

@@ -3,7 +3,6 @@ import mime from 'mime'
 import { defineHandler, encrypt } from '@sidekick-coder/zenith-kit/server'
 import { BaseException, validator } from '@sidekick-coder/zenith-kit/shared'
 import repositories from '#server/facades/repositories.ts'
-import { uploadSchema } from '#shared/schemas/uploadSchema.ts'
 
 export default defineHandler(async ({ params, query }) => {
     const id = validator.validate(params.id, v => v.extras.number())
@@ -23,7 +22,7 @@ export default defineHandler(async ({ params, query }) => {
 
     const filename = path.format({
         dir: upload.prefix || '',
-        name: upload.id.toString(),
+        name: upload.name,
         ext: `.${upload.extension}`
     })
 

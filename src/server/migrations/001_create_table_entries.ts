@@ -1,4 +1,5 @@
 import { defineMigration, migrator, logger } from '@sidekick-coder/zenith-kit/server'
+import { sql } from 'kysely'
 
 const table = 'files__entries'
 
@@ -14,10 +15,15 @@ export default defineMigration({
         if (legacy?.status === 'executed') {
             logger.warn('legacy migration detected, renaming table files to files__entries')
 
-            return db.schema
+            await db.schema
                 .alterTable('files')
                 .renameTo(table)
                 .execute()
+
+            await db.schema.alterTable(table).dropColumn('origin')
+                .execute()
+
+            return
         }
 
         await db.schema.createTable(table)
@@ -28,10 +34,9 @@ export default defineMigration({
             .addColumn('mimetype', 'varchar(255)', col => col.notNull())
             .addColumn('client_name', 'varchar(255)', col => col.notNull())
             .addColumn('filename', 'text', col => col.notNull())
-            .addColumn('origin', 'varchar(255)')
             .addColumn('purpose', 'varchar(255)')
-            .addColumn('created_at', 'timestamp')
-            .addColumn('updated_at', 'timestamp')
+            .addColumn('created_at', 'timestamp', col => col.notNull().defaultTo(sql`CURRENT_TIMESTAMP`))
+            .addColumn('updated_at', 'timestamp', col => col.notNull().defaultTo(sql`CURRENT_TIMESTAMP`))
             .addColumn('deleted_at', 'timestamp')
             .execute()
     },
