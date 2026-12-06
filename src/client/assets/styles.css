@@ -1,0 +1,13 @@
+@layer theme, base, components, utilities;
+
+@import "@sidekick-coder/zenith-kit/styles.css";
+@import "@sidekick-coder/zenith-kit/theme.css";
+
+@import "tailwindcss/theme.css" layer(utilities) source('../');
+@import "tailwindcss/utilities.css" layer(utilities) source('../');
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+}
