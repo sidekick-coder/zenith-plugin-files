@@ -4,6 +4,7 @@ import { validator } from '@sidekick-coder/zenith-kit/shared'
 export interface UploadRepositoryQueryOptions {
     id?: number | number[]
     purpose?: string | string[]
+    expired?: boolean
 }
 
 export default class UploadRepository extends DatabaseRepository2<
@@ -21,6 +22,7 @@ export default class UploadRepository extends DatabaseRepository2<
         const options = validator.validate(payload, v => v.object({
             id: v.optional(v.extras.array(v.number()), []),
             purpose: v.optional(v.extras.array(v.string()), []),
+            expired: v.optional(v.boolean()),
         }))
 
         if (options.id.length) {
@@ -29,6 +31,14 @@ export default class UploadRepository extends DatabaseRepository2<
 
         if (options.purpose.length) {
             qb = qb.where('purpose', 'in', options.purpose)
+        }
+
+        if (options.expired === true) {
+            qb = qb.where('expires_at', '<', new Date())
+        }
+
+        if (options.expired === false) {
+            qb = qb.where('expires_at', '>=', new Date())
         }
 
         return qb

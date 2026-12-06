@@ -13,12 +13,37 @@ export default defineMigration({
         if (legacy?.status === 'executed') {
             logger.warn(`legacy migration detected, renaming table ${legacyTable} to ${table}`)
 
-            return db.schema
+            await db.schema
                 .alterTable(legacyTable)
                 .renameTo(table)
                 .execute()
+
+            await db.schema.alterTable(table)
+                .renameColumn('mime_types', 'mimetype')
+                .execute()
+
+            await db.schema.alterTable(table)
+                .addColumn('public', 'boolean', col => col.notNull().defaultTo(false))
+                .execute()
+
+            await db.schema.alterTable(table)
+                .addColumn('created_at', 'timestamp')
+                .execute()
+
+            await db.schema.alterTable(table)
+                .addColumn('updated_at', 'timestamp')
+                .execute()
+
+            return
         }
 
+        await db.schema.createTable(table)
+            .addIdColumn()
+            .addColumn('purpose', 'varchar(255)', col => col.notNull())
+            .addColumn('mimetype', 'text', col => col.notNull())
+            .addColumn('max_size', 'integer', col => col.notNull())
+            .addColumn('expires_at', 'timestamp', col => col.notNull())
+            .execute()
     },
     async down(db) {
         const migrations = await migrator.list()
@@ -28,10 +53,28 @@ export default defineMigration({
         if (legacy?.status === 'executed') {
             logger.warn(`legacy migration detected, renaming table ${table} to ${legacyTable}`)
 
-            return db.schema
+            await db.schema
                 .alterTable(table)
                 .renameTo(legacyTable)
                 .execute()
+
+            await db.schema.alterTable(legacyTable)
+                .renameColumn('mimetype', 'mime_types')
+                .execute()
+
+            await db.schema.alterTable(legacyTable)
+                .dropColumn('public')
+                .execute()
+
+            await db.schema.alterTable(legacyTable)
+                .dropColumn('created_at')
+                .execute()
+
+            await db.schema.alterTable(legacyTable)
+                .dropColumn('updated_at')
+                .execute()
+
+            return
         }
 
         await db.schema.dropTable(table).execute()
